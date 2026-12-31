@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evoluciones KNT</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1113);--ink:light-dark(#0c1214,#eef3f4);--dim:light-dark(#526066,#9fb0b6);--line:light-dark(#c9d2d5,#36444a);--soft:light-dark(#eef3f4,#182024);--ac:light-dark(#00708f,#4fd0f0);--on:light-dark(#fff,#04171d);--warn:light-dark(#a3210f,#ff9d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,.v input{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+button,input,textarea{font-size:16px;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer}
+button[aria-pressed=true],.go{background:var(--ac);border-color:var(--ac);color:var(--on)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#000;color:#fff;color-scheme:dark;padding:18px max(16px,calc(50vw - 604px)) 20px;--line:#46525a;--bg:#000;--ac:#fff;--on:#000}
+h1{font-size:32px;line-height:1.05;margin:0 0 14px}
+header .row{margin-bottom:10px}
+.v{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 20px;margin-top:16px}
+.v label{font-weight:600;font-size:15px;color:var(--c)}
+.v input{display:block;width:100%;border:0;border-bottom:2px solid var(--c);background:none;color:var(--c);font-size:46px;line-height:1.1;font-weight:700;padding:0;border-radius:0}
+.v input::placeholder{color:var(--c);opacity:.35}
+@media(max-width:600px){.v{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header>
+<h1>Evoluciones KNT</h1>
+<div id="sesion"></div>
+<div class="row" id="camas" role="group" aria-label="Camas"></div>
+<div class="v" id="vitales"></div>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;max-width:1240px;margin:auto;padding:22px 16px 60px}
+section{padding:0 0 20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+h2{font-size:23px;line-height:1.15;margin:0 0 12px}
+.f{margin:0 0 14px}.f>span{display:block;font-weight:500;color:var(--dim);margin-bottom:5px}
+.n{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;margin-bottom:14px}
+.n label{font-weight:500;color:var(--dim);font-size:15px}
+main input,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;color:var(--ink);font-family:inherit}
+.zona{background:var(--soft);padding:10px 12px;border-radius:6px}
+.dose{display:inline-flex;gap:4px}.dose input{width:82px}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0}
+.ck .row{flex-wrap:nowrap;gap:4px}.ck button{padding:6px 11px}
+.calc{background:var(--soft);padding:10px 12px;border-radius:6px;margin:0 0 14px;font-weight:500}
+aside>div{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+#txt{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:6px;overflow-wrap:anywhere;margin:12px 0}
+#falta{color:var(--warn);font-weight:500}#falta:empty{display:none}
+#correo{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:10px 0 14px}#cmsg{font-weight:600;margin-top:8px}#cmsg:empty{display:none}
+#dudas{color:var(--warn);margin-top:8px}#dudas:empty{display:none}#dudas ul{margin:4px 0 8px;padding-left:20px}
+#msg{min-height:24px;font-weight:600;margin:8px 0}
+small{font-size:14px;color:var(--dim);display:block}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:4px}aside>div{position:static;max-height:none}}
+</style>
+<main><div>
+<div id="form"></div></div>
+<aside aria-label="Evolución"><div>
+<h2 id="tit">Evolución</h2>
+<div id="falta" role="status"></div><div id="dudas"></div>
+<div id="txt" tabindex="0"></div>
+<div class="row"><button class="go" id="copiar">Copiar esta cama</button><button id="todas">Copiar todas</button></div>
+<div id="msg" role="status"></div>
+<div id="correo"><label><span style="color:var(--dim);font-weight:500">Tu nombre (firma)</span><input id="firma" autocomplete="name"></label><label style="display:block;margin-top:8px"><span style="color:var(--dim);font-weight:500">Enviar a</span><input id="para" type="email" autocomplete="email"></label>
+<div class="row" style="margin-top:8px"><button class="go" id="enviar">Abrir correo con todo</button></div>
+<div id="cmsg" role="status"></div></div>
+<div class="row" id="acciones"></div>
+<small style="margin-top:14px">El borrador queda solo en este navegador. Usa número de cama, sin nombre ni RUT, y borra el turno al terminar.</small>
+</div></aside></main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='knt-evo-1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=x=>{const n=parseFloat(String(x??'').replace(',','.'));return isFinite(n)?n:null};
+const has=x=>x!==undefined&&x!==null&&String(x).trim()!=='';
+const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const CK=['Indicación médica existente','Se descartan contraindicaciones','Suspensión de la alimentación','Monitorización continua de signos vitales','Vía aérea artificial fijada','Paciente cumple con requisitos de preparación'];
+const SED=['fentanilo','propofol','midazolam','rocuronio','Precedex'],DVA=['noradrenalina','vasopresina','dobutamina','milrinona','dopamina'];
+const RUI=['crepitaciones finas','crepitaciones gruesas','sibilancias espiratorias','sibilancias inspiratorias','roncus','estertores','frote pleural','soplo tubario','estridor laríngeo'];
+const ZONA=[['bilaterales','Bilateral'],['bibasales','Bibasal'],['en base derecha','Base der.'],['en base izquierda','Base izq.'],['en campo pulmonar derecho','Campo der.'],['en campo pulmonar izquierdo','Campo izq.'],['en ápices','Ápices']];
+const ZMP=[['en ambas bases','Ambas bases'],['en base derecha','Base der.'],['en base izquierda','Base izq.'],['en campo pulmonar derecho','Campo der.'],['en campo pulmonar izquierdo','Campo izq.'],['globalmente','Global']];
+const FASES=[['giro','Giro en cama','giro en cama'],['supsbc','Supino a SBC','supino a SBC'],['SBC','SBC','SBC'],['sbcbip','SBC a BIP','SBC a BIP'],['BIP','BIP','BIP'],['silla','Cama a silla','traslado cama-silla'],['estática','Marcha estática','marcha estática'],['marcha','Marcha','marcha']];
+const ASI=[['de forma independiente','Independiente'],['con supervisión','Supervisión'],['con asistencia mínima','Mínima'],['con asistencia moderada','Moderada'],['con asistencia moderada-alta','Moderada-alta'],['con asistencia máxima','Máxima']];
+const SINZ='estridor laríngeo',SING=['frote pleural','soplo tubario'];
+const migrar=x=>{for(const b of x.camas){b.rui??={};b.asi??={};b.acople=(b.acople||'').replace(/acoplad[ao]/,'acoplad@');b.pos=(b.pos||'').replace(/sentad[ao]/,'sentad@');const m=/^con (crepitaciones \w+) (.+)$/.exec(b.ruido||'');if(m){b.rui[m[1]]=m[2];b.ruido=''}}return x};
+const CANT=['escasa','moderada','abundante'],TIPO=['mucosas','mucopurulentas','mucohemáticas'];
+const LIM={fc:[20,250],pam:[20,200],pas:[40,300],fr:[4,70],spo2:[40,100],fio2:[21,100],peep:[0,30],pplat:[5,60],borg:[0,10],s5q:[0,5],sas:[1,7]};
+const NOM={fc:'FC',pam:'PAM',pas:'PAS',fr:'FR',spo2:'SpO2',fio2:'FiO2',peep:'PEEP',pplat:'Pplat',borg:'Borg',s5q:'S5Q',sas:'SAS'};
+const nueva=()=>({id:'c'+Date.now()+Math.random().toString(36).slice(2,6),ck:{},sed:{},dva:{},coop:[],mot:[],rui:{},asi:{}});
+let S={uni:'UCI',tur:'DIA',camas:[nueva()],cur:0},undo=null,arm=false;
+const B=()=>S.camas[S.cur];
+const vmi=b=>b.sop==='VMI';
+
+/* ---------- texto ---------- */
+function calc(b){
+  const p=num(b.pplat),e=num(b.peep),v=num(b.vc);
+  const dp=p!==null&&e!==null&&p>e?p-e:null;
+  return{dp,cest:dp&&v?v/dp:null};
+}
+function fss(b){
+  const a=[1,2,3,4,5].map(i=>num(b['fss'+i])),g=a.filter(x=>x!==null);
+  if(!g.length)return null;
+  if(g.length<3)return{inc:true};
+  const m=Math.round(g.reduce((x,y)=>x+y,0)/g.length),f=a.map(x=>x??m);
+  return{t:f.reduce((x,y)=>x+y,0),f,prom:g.length<5};
+}
+const via=b=>b.ck[4]||(b.sop?(vmi(b)?(b.via?'SI':''):'NA'):'');
+function componer(b){
+  const F=b.sexo==='F',o=F?'a':'o',T=[],M=[];
+  const drogas=(l,m)=>l.filter(d=>d in m).map(d=>d+(has(m[d])?' '+m[d].trim():''));
+  if(!has(b.cama))M.push('número de cama');if(!$('firma').value.trim())M.push('tu nombre en la firma');
+  if(!b.sexo)M.push('sexo');
+  CK.forEach((c,i)=>{if(!(i===4?via(b):b.ck[i]))M.push('checklist: '+c.toLowerCase())});
+  const p=[];
+  if(b.cond)p.push(b.cond);
+  if(b.conc==='vigil')p.push('vigil');
+  if(has(b.sas))p.push('SAS '+b.sas);
+  if(has(b.s5q))p.push('S5Q '+b.s5q+'/5');
+  p.push(...b.coop.map(c=>c.replace('@',o).replace('~',F?'a':'')));
+  const sd=drogas(SED,b.sed);
+  if(b.conc==='sedado')p.push('sedad'+o+(sd.length?' con '+join(sd):''));
+  else if(sd.length)p.push('con apoyo de '+join(sd));
+  if(b.conc==='sin')p.push('sin sedación');
+  if(!b.conc)M.push('estado de conciencia');
+  T.push('Paciente '+(p.join(', ')||'')+'.');
+  const dv=drogas(DVA,b.dva);
+  if(dv.length)T.push('Con apoyo de '+join(dv)+'.');
+  else if(b.hemo)T.push('Hemodinamia estable, sin drogas vasoactivas.');
+  else M.push('hemodinamia');
+  const u={fc:' lpm',pam:' mmHg',pas:' mmHg',fr:' rpm',spo2:'%'},vs=[];
+  for(const k in u){if(has(b[k]))vs.push(NOM[k]+' '+b[k]+u[k]);else if(k!=='pas')M.push(NOM[k])}
+  if(vs.length)T.push(vs.join(', ')+'.');
+  const need=(k,n)=>{if(!has(b[k]))M.push(n)},add=(a,k,n,s)=>{if(has(b[k]))a.push(n+' '+b[k]+s)};
+  const r=[];
+  if(!b.sop)M.push('soporte de O2 / ventilatorio');
+  if(b.sop==='Ambiental')T.push('FiO2 ambiental.');
+  if(b.sop==='NRC'){need('lt','litros de NRC');T.push('Con NRC'+(has(b.lt)?' '+b.lt+' lt':'')+'.')}
+  if(b.sop==='CNAF'){need('fio2','FiO2');need('flujo','flujo');add(r,'fio2','FiO2','%');add(r,'flujo','flujo',' lpm');T.push(['Conectad'+o+' a CNAF',...r].join(', ')+'.')}
+  if(b.sop==='VMNI'||vmi(b)){
+    const pc=b.modo==='presión control',vcM=b.modo==='volumen control';
+    need('fio2','FiO2');need('peep','PEEP');
+    if(vmi(b)){if(!b.via)M.push('TOT o TQT');if(!b.modo)M.push('modalidad');}
+    if(vcM){need('vc','VC');need('pplat','Pplat')}else if(b.modo||b.sop==='VMNI')need('ps',pc?'PINS':'PS');
+    add(r,'fio2','FiO2','%');
+    if(!vcM)add(r,'ps',pc&&vmi(b)?'PINS':'PS',' cmH2O');
+    add(r,'peep','PEEP',' cmH2O');add(r,'vc','VC',' ml');add(r,'vm','volumen minuto',' l/min');
+    if(vmi(b)){
+      const c=calc(b);add(r,'pplat','Pplat',' cmH2O');
+      if(c.dp)r.push('DP '+fmt(c.dp)+' cmH2O');
+      if(has(b.cest))r.push('compliance '+b.cest+' ml/cmH2O');else if(c.cest)r.push('compliance '+fmt(c.cest)+' ml/cmH2O');
+      add(r,'ri','RI','');
+      T.push([(b.via?'Con '+b.via+', conectad'+o:'Conectad'+o)+' a VMI'+(b.modo?' en modalidad '+b.modo:''),...r].join(', ')+(b.acople?', '+b.acople.replace('@',o):'')+'.');
+    }else T.push(['Conectad'+o+' a VMNI',...r].join(', ')+'.');
+  }
+  if(b.apremio)T.push(b.apremio+' apremio respiratorio.');
+  const rs=RUI.filter(x=>x in b.rui).map(x=>{const z=b.rui[x];if(!z&&x!==SINZ)M.push('zona de '+x);return x+(z?' '+(SING.includes(x)?z.replace(/^(bilateral|bibasal)es$/,'$1'):z):'')});
+  if(has(b.ruidoX))rs.push(b.ruidoX.trim().replace(/^con /i,'').replace(/\.$/,''));
+  if(b.mp||b.abo||b.ruido||rs.length){
+    const x=[b.abo==='globalmente'?'MP abolido globalmente':'MP+ presente'];
+    if(b.abo!=='globalmente'){if(b.mp&&b.mp!=='conservado')x.push('disminuido '+b.mp);if(b.abo)x.push('abolido '+b.abo)}
+    if(rs.length)x.push('con '+join(rs));else if(b.ruido)x.push(b.ruido);else M.push('ruidos agregados');
+    if(b.abo&&b.abo===b.mp)M.push('murmullo: disminuido y abolido en la misma zona');
+    T.push(x.join(', ')+'.');
+  }else M.push('auscultación');
+  if(b.tos)T.push('Tos '+b.tos+'.');
+  const k=[];
+  if(b.ktr)k.push('KTR');
+  if(b.ejr)k.push('ejercicios respiratorios más TD');
+  if(b.asist)k.push('tos asistida');
+  const suc=(on,c,t,n)=>{if(!b[on])return;if(!b[c]||!b[t])M.push('cantidad y tipo en '+n);k.push(n+(b[c]?' de '+b[c]+' cantidad de secreciones'+(b[t]?' '+b[t]:''):''))};
+  suc('set','setC','setT','succión endotraqueal');
+  if(b.subg)k.push('succión subglótica'+(has(b.subgX)?' ('+b.subgX.trim()+')':''));
+  suc('sof','sofC','sofT','SOF');
+  if(k.length){let s='Realizo '+k.join(' más ');if(b.sec)s+=', '+(b.sec==='no'?'no movilizando secreciones':'movilizando '+b.sec+' cantidad de secreciones que deglute');T.push(s+'.')}
+  else M.push('intervención respiratoria');
+  if(b.endo)T.push('Permeabilizo endocánula.');
+  const m=b.mot,mar=m.includes('estática')||m.includes('marcha');
+  const z=[];
+  if(mar&&(!b.mov||b.mov==='activa'))z.push('movilidad activa en cama');
+  else if(b.mov)z.push('movilización '+b.mov+' de 4 extremidades en cama');
+  for(const[q,l,t]of FASES){
+    if(!m.includes(q)&&!(mar&&(q==='SBC'||q==='BIP')))continue;
+    if(!b.asi[q])M.push('asistencia en '+l);
+    if(q==='marcha')need('mts','metros de marcha');
+    z.push(t+(q==='marcha'&&has(b.mts)?' de '+b.mts+' mts':'')+(b.asi[q]?' '+b.asi[q]:''));
+  }
+  const e=[];
+  if(z.length&&has(b.asis))e.push(b.asis.trim().replace(/\.$/,''));
+  if(mar){need('borg','Borg');need('fcm','FC máx');if(has(b.borg))e.push('Borg '+b.borg+'/10');if(has(b.fcm))e.push('FC máx '+b.fcm+' lpm');if(b.fat)e.push('refiere fatiga de EEII')}
+  if(z.length)T.push('Realiza '+z.join(' + ')+(e.length?', '+e.join(', '):'')+'.');
+  if(has(b.rech))T.push('Rechaza KTM, refiere '+b.rech.trim().replace(/\.$/,'')+'.');
+  if(has(b.mrc))T.push('MRC '+b.mrc.trim()+'.');
+  const f=fss(b);if(f){if(f.inc)M.push('FSS-ICU: mínimo 3 puntajes');else T.push('FSS-ICU '+f.t+'/35 ('+f.f.join('-')+').')}
+  if(has(b.obs))T.push(b.obs.trim().replace(/([^.])$/,'$1.'));
+  const inc=has(b.inc)?b.inc.trim().replace(/\.$/,''):b.sininc?'sin incidentes':'';
+  if(!b.pos)M.push('posición final');if(!inc)M.push('incidentes');
+  if(b.pos||inc){const q=[(b.pos||'').replace('@',o),inc].filter(Boolean).join(', ');T.push(q[0].toUpperCase()+q.slice(1)+'.')}
+  const raro=Object.keys(LIM).filter(k=>has(b[k])&&(num(b[k])===null||num(b[k])<LIM[k][0]||num(b[k])>LIM[k][1])).map(k=>NOM[k]+' '+b[k]);
+  if(vmi(b)&&num(b.pplat)!==null&&num(b.peep)!==null&&num(b.pplat)<=num(b.peep))raro.push('Pplat menor o igual que PEEP');
+  if(b.dudas?.length)raro.push('dudas del dictado');
+  return{nar:T.join(' '),falta:[...new Set(M)],raro};
+}
+const titulo=b=>`Evolución KNT ${S.uni} ${S.tur} — CAMA ${b.cama||'__'}`;
+const NOMK=KEY+'-firma',firma=()=>'Profesional informa: '+($('firma').value.trim().toUpperCase()||'__'),PREP='PREPARACIÓN PACIENTE PREVIO A KTR EN UPC';
+const ckv=(b,i)=>(i===4?via(b):b.ck[i])||'__';
+const plano=b=>[titulo(b),'',PREP,...CK.map((c,i)=>c+': '+ckv(b,i)),'',componer(b).nar,firma()].join('\n');
+const rico=b=>`<p><b>${esc(titulo(b))}</b></p><table border="1" cellpadding="4" style="border-collapse:collapse"><tr><th colspan="2">${PREP}</th></tr>${CK.map((c,i)=>`<tr><td>${c}</td><td>${ckv(b,i)}</td></tr>`).join('')}</table><p>${esc(componer(b).nar)}</p><p>${esc(firma())}</p>`;
+
+/* ---------- formulario ---------- */
+const chip=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+const uno=(t,k,op)=>`<div class="f"><span>${t}</span><div class="row">${op.map(x=>{const[v,l]=Array.isArray(x)?x:[x,x];return chip(k,v,l,B()[k]===v)}).join('')}</div></div>`;
+const tog=(t,l)=>`<div class="f">${t?`<span>${t}</span>`:''}<div class="row">${l.map(([k,n])=>chip('!'+k,'1',n,B()[k])).join('')}</div></div>`;
+const multi=(t,k,op)=>`<div class="f"><span>${t}</span><div class="row">${op.map(([v,l])=>chip('*'+k,v,l,B()[k].includes(v))).join('')}</div></div>`;
+const nums=l=>`<div class="n">${l.map(([k,n])=>`<label>${n}<input id="i-${k}" data-i="${k}" inputmode="decimal" autocomplete="off" value="${esc(B()[k])}"></label>`).join('')}</div>`;
+const texto=(k,n,ph='')=>`<div class="f"><label><span style="color:var(--dim);font-weight:500">${n}</span><input id="i-${k}" data-i="${k}" autocomplete="off" placeholder="${ph}" value="${esc(B()[k])}"></label></div>`;
+const drog=(t,k,l)=>`<div class="f"><span>${t}</span><div class="row">${l.map(d=>`<span class="dose">${chip('+'+k,d,d,d in B()[k])}${d in B()[k]?`<input id="d-${k}-${d}" data-d="${k}" data-n="${d}" inputmode="decimal" placeholder="dosis" aria-label="Dosis de ${d}" value="${esc(B()[k][d])}">`:''}</span>`).join('')}</div></div>`;
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const VIT=[['fc','FC','#3dff7a'],['pam','PAM','#ff6b60'],['spo2','SpO2 %','#45dcff'],['fr','FR','#ffe14d'],['pas','PAS (opcional)','#ffb0a8']];
+
+function pintar(){
+  const b=B(),v=vmi(b),pres=v||b.sop==='VMNI';
+  $('sesion').innerHTML=`<div class="row">${['UCI','UCO','UTI','UPCA'].map(x=>chip('=uni',x,x,S.uni===x)).join('')}</div><div class="row">${[['DIA','Día'],['NOCHE','Noche']].map(([x,l])=>chip('=tur',x,l,S.tur===x)).join('')}</div>`;
+  $('camas').innerHTML=S.camas.map((c,i)=>chip('=cur',i,'Cama '+(c.cama||'nueva'),i===S.cur)).join('')+chip('add','1','+ Agregar cama');
+  $('vitales').innerHTML=VIT.map(([k,n,c])=>`<label style="--c:${c}">${n}<input id="i-${k}" data-i="${k}" inputmode="decimal" autocomplete="off" placeholder="––" value="${esc(b[k])}"></label>`).join('');
+  $('form').innerHTML=
+  sec('Paciente',nums([['cama','N° de cama']])+uno('Sexo','sexo',[['F','Mujer'],['M','Hombre']])+
+    `<div class="f">${chip('std','1','Usar paciente estándar')}<small style="margin-top:6px">Vigil, tranquilo, cooperador, sin apremio, MP+ sin ruidos, tos efectiva seca, ejercicios respiratorios más TD sin movilizar secreciones.</small></div>`)+
+  sec('Conciencia y hemodinamia',uno('Condición general','cond',[['grave','Grave'],['en regulares condiciones generales','Regulares condiciones']])+
+    uno('Estado','conc',[['vigil','Vigil'],['sedado','Bajo sedación'],['sin','Sin sedación']])+
+    multi('Conducta','coop',[['tranquil@','Tranquilo/a'],['cooperador~','Cooperador/a'],['parcialmente cooperador~','Parcialmente cooperador/a'],['poco cooperador~','Poco cooperador/a'],['agitad@','Agitado/a'],['desorientad@','Desorientado/a']])+
+    nums([['sas','SAS'],['s5q','S5Q (de 5)']])+drog('Sedación y analgesia','sed',SED)+drog('Drogas vasoactivas','dva',DVA)+tog('',[['hemo','Estable, sin drogas vasoactivas']]))+
+  sec('Soporte respiratorio',uno('Tipo','sop',['Ambiental','NRC','CNAF','VMNI','VMI'])+
+    (b.sop==='NRC'?nums([['lt','Litros']]):'')+(b.sop==='CNAF'?nums([['fio2','FiO2 %'],['flujo','Flujo lpm']]):'')+
+    (v?uno('Vía aérea','via',['TOT','TQT'])+uno('Modalidad','modo',[['volumen control','Volumen control'],['presión control','Presión control'],['espontánea','Espontánea']]):'')+
+    (pres?nums([['fio2','FiO2 %'],['peep','PEEP'],...(v&&b.modo==='volumen control'?[]:[['ps',v&&b.modo==='presión control'?'PINS':'PS']]),['vc','VC ml'],['vm','Vol. minuto'],...(v?[['pplat','Pplat'],['cest','Compliance medida'],['ri','RI']]:[])]):'')+
+    (v?'<p class="calc" id="calc"></p>'+uno('Acople','acople',[['bien acoplad@ a ventilador','Bueno'],['con regular acople a ventilador','Regular'],['con mal acople a ventilador','Malo']]):'')+
+    uno('Apremio respiratorio','apremio',[['Sin','Sin apremio'],['Con','Con apremio']]))+
+  sec('Auscultación y tos',uno('Murmullo pulmonar','mp',[['conservado','Conservado']])+uno('Disminuido','mp',ZMP)+uno('Abolido','abo',ZMP)+
+    `<div class="f"><span>Ruidos agregados (puedes marcar varios)</span><div class="row">${chip('ruido','sin ruidos agregados','Sin ruidos agregados',b.ruido)}${RUI.map(x=>chip('~rui',x,x[0].toUpperCase()+x.slice(1),x in b.rui)).join('')}</div></div>`+
+    RUI.filter(x=>x in b.rui&&x!==SINZ).map(x=>`<div class="f zona"><span>¿Dónde? ${x[0].toUpperCase()+x.slice(1)}</span><div class="row">${ZONA.map(([z,l])=>chip('@'+x,z,l,b.rui[x]===z)).join('')}</div></div>`).join('')+
+    texto('ruidoX','Otro hallazgo (se suma a lo marcado)','roncus que se modifican con la tos')+
+    uno('Tos','tos',[['efectiva seca','Efectiva seca'],['productiva efectiva','Productiva efectiva'],['productiva poco efectiva','Productiva poco efectiva'],['productiva no efectiva','Productiva no efectiva']]))+
+  sec('Intervención respiratoria',tog('Realizado',[['ktr','KTR'],['ejr','Ejercicios resp. + TD'],['asist','Tos asistida'],['set','Succión endotraqueal'],['subg','Subglótica'],['sof','SOF'],['endo','Permeabilizo endocánula']])+
+    (b.ejr||b.asist?uno('Moviliza secreciones','sec',[['no','No moviliza'],['escasa','Escasa'],['moderada','Moderada'],['abundante','Abundante']]):'')+
+    (b.set?uno('Endotraqueal: cantidad','setC',CANT)+uno('Endotraqueal: tipo','setT',TIPO):'')+(b.subg?texto('subgX','Subglótica: resultado','2 ml, sin secreciones'):'')+
+    (b.sof?uno('SOF: cantidad','sofC',CANT)+uno('SOF: tipo','sofT',TIPO):''))+
+  sec('KTM',uno('Movilización en cama','mov',[['pasiva','Pasiva'],['asistida','Asistida'],['activa','Activa']])+
+    multi('Fases realizadas','mot',FASES)+
+    FASES.filter(([q])=>b.mot.includes(q)).map(([q,l])=>`<div class="f zona"><span>Asistencia en ${l}</span><div class="row">${ASI.map(([a,n])=>chip('^'+q,a,n,b.asi[q]===a)).join('')}</div></div>`).join('')+
+    (b.mot.length?texto('asis','Apoyo o ayuda técnica','con apoyo anterior y lateral, con andador fijo'):'')+
+    (b.mot.includes('estática')||b.mot.includes('marcha')?nums([...(b.mot.includes('marcha')?[['mts','Metros']]:[]),['borg','Borg'],['fcm','FC máx']])+tog('',[['fat','Fatiga de EEII']]):'')+
+    texto('rech','Si rechaza KTM: motivo','dolor EVA 5/10 en EII')+
+    `<div class="f"><span>FSS-ICU (con 3 puntajes, promedia los otros 2)</span></div>`+nums([['fss1','Rodar'],['fss2','Supino a SBC'],['fss3','SBC'],['fss4','SBC a BIP'],['fss5','Marcha']])+'<p class="calc" id="fss"></p>'+texto('mrc','MRC','48/60'))+
+  sec('Checklist previo',CK.map((c,i)=>`<div class="ck"><span>${c}</span><div class="row">${['SI','NO','NA'].map(x=>chip('#'+i,x,x,(i===4?via(b):b.ck[i])===x)).join('')}</div></div>`).join('')+
+    `<div class="f" style="margin-top:10px">${chip('ckall','1','Confirmé los ítems: marcar SI')}</div>`)+
+  sec('Cierre',`<div class="f"><label><span style="color:var(--dim);font-weight:500">Observaciones (se agregan tal cual)</span><textarea id="i-obs" data-i="obs" rows="3">${esc(b.obs)}</textarea></label></div>`+
+    uno('Posición final','pos',[['posiciono en cama','En cama'],['dejo sentad@ en berger','En berger'],['mantiene decúbito prono','En prono']])+tog('Incidentes',[['sininc','Sin incidentes']])+texto('inc','O describe el incidente'));
+  $('acciones').innerHTML=chip('del','1','Borrar cama')+chip('fin','1',arm?'Toca de nuevo para borrar todo':'Borrar turno')+(undo?chip('undo','1','Deshacer'):'');
+  salida();
+}
+function salida(){
+  const b=B(),r=componer(b);
+  $('tit').textContent=titulo(b);$('txt').textContent=plano(b).split('\n').slice(2).join('\n');
+  $('falta').textContent=[r.falta.length?'Falta: '+r.falta.join(', ')+'.':'',r.raro.length?'Revisa el valor: '+r.raro.join(', ')+'.':''].filter(Boolean).join(' ');
+  $('dudas').innerHTML=b.dudas?.length?`Confirma lo dictado:<ul>${b.dudas.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${chip('okdudas','1','Ya lo revisé')}`:'';
+  if($('calc')){const c=calc(b);$('calc').textContent=c.dp?'DP '+fmt(c.dp)+' cmH2O'+(c.cest?' · compliance calculada '+fmt(c.cest)+' ml/cmH2O':''):'Con VC, PEEP y Pplat calculo DP y compliance.'}
+  if($('fss')){const f=fss(b);$('fss').textContent=!f?'Sin FSS-ICU: no se incluye en el texto.':f.inc?'Faltan puntajes: mínimo 3.':`FSS-ICU ${f.t}/35 (${f.f.join('-')})${f.prom?', con promedio en los faltantes':''}`}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+const msg=t=>{$('msg').textContent=t};
+async function copiar(l){
+  const t=l.map(plano).join('\n\n----------------------------------------\n\n'),h=l.map(rico).join('<hr>');
+  const inc=l.filter(b=>{const r=componer(b);return r.falta.length||r.raro.length}).map(b=>b.cama||'sin número');
+  const fin=inc.length?' Ojo, datos por revisar en cama '+inc.join(', ')+'.':'';
+  try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([t],{type:'text/plain'}),'text/html':new Blob([h],{type:'text/html'})})]);msg('Copiado.'+fin)}
+  catch{try{await navigator.clipboard.writeText(t);msg('Copiado.'+fin)}
+  catch{$('txt').textContent=t;const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('No pude copiar solo. El texto quedó seleccionado: cópialo a mano.')}}
+}
+$('copiar').onclick=()=>copiar([B()]);
+$('todas').onclick=()=>copiar(S.camas);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button[data-k]');if(!t)return;
+  const k=t.dataset.k,v=t.dataset.v,b=B(),c=k[0],n=k.slice(1);let top=false;
+  if(k!=='fin')arm=false;
+  if(c==='=')  {S[n]=n==='cur'?+v:v;top=n==='cur'}
+  else if(c==='!'){b[n]=!b[n];if(n==='hemo'&&b.hemo)b.dva={}}
+  else if(c==='^')b.asi[n]=b.asi[n]===v?'':v;
+  else if(c==='*'){const q=b[n].includes(v);b[n]=q?b[n].filter(x=>x!==v):[...b[n],v];
+    if(n==='mot'){if(q)delete b.asi[v];else if(v==='marcha'||v==='estática')b.mot=[...new Set([...b.mot,'SBC','BIP'])]}}
+  else if(c==='+'){if(v in b[n])delete b[n][v];else{b[n][v]='';if(n==='dva')b.hemo=false}}
+  else if(c==='~'){if(v in b.rui)delete b.rui[v];else{b.rui[v]='';b.ruido=''}}
+  else if(c==='@')b.rui[n]=b.rui[n]===v?'':v;
+  else if(k==='ruido'){b.ruido=b.ruido?'':v;if(b.ruido)b.rui={}}
+  else if(k==='mp'&&v==='conservado'){b.mp=b.mp===v?'':v;if(b.mp)b.abo=''}
+  else if(k==='abo'){b.abo=b.abo===v?'':v;if(b.abo&&b.mp==='conservado')b.mp=''}
+  else if(c==='#')b.ck[n]=b.ck[n]===v?'':v;
+  else if(k==='add'){S.camas.push(nueva());S.cur=S.camas.length-1;top=true}
+  else if(k==='std')Object.assign(b,{conc:'vigil',coop:['tranquil@','cooperador~'],apremio:'Sin',mp:'conservado',abo:'',rui:{},ruidoX:'',ruido:'sin ruidos agregados',tos:'efectiva seca',ejr:true,sec:'no'});
+  else if(k==='okdudas')b.dudas=[];
+  else if(k==='ckall')CK.forEach((_,i)=>{if(i!==4)b.ck[i]='SI'});
+  else if(k==='del'){undo=JSON.stringify(S);S.camas.splice(S.cur,1);if(!S.camas.length)S.camas=[nueva()];S.cur=Math.min(S.cur,S.camas.length-1);msg('Cama borrada.')}
+  else if(k==='fin'){if(arm){arm=false;undo=null;S={uni:S.uni,tur:S.tur,camas:[nueva()],cur:0};msg('Turno borrado.');top=true}else arm=true}
+  else if(k==='undo'){S=JSON.parse(undo);undo=null;msg('Recuperado.')}
+  else b[k]=b[k]===v?'':v;
+  pintar();
+  if(top)scrollTo(0,0);
+  else [...document.querySelectorAll('button[data-k]')].find(x=>x.dataset.k===k&&x.dataset.v===v)?.focus({preventScroll:true});
+});
+document.addEventListener('input',e=>{
+  const t=e.target,b=B();
+  if(t.dataset.i)b[t.dataset.i]=t.value;else if(t.dataset.d)b[t.dataset.d][t.dataset.n]=t.value;else return;
+  if(t.dataset.i==='cama')$('camas').children[S.cur].textContent='Cama '+(t.value||'nueva');
+  salida();
+});
+const start=d=>{
+  let x=d&&d.camas?d:null;
+  if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(x?.camas?.length)S=migrar(x);
+  pintar();
+};
+/* ---------- correo ---------- */
+const cm=t=>{$('cmsg').textContent=t};
+try{$('firma').value=localStorage.getItem(NOMK)||'';$('para').value=localStorage.getItem(KEY+'-para')||''}catch{}
+$('firma').oninput=()=>{try{localStorage.setItem(NOMK,$('firma').value)}catch{}salida()};
+$('para').oninput=()=>{try{localStorage.setItem(KEY+'-para',$('para').value)}catch{}};
+$('enviar').onclick=async()=>{
+  const l=[...S.camas].sort((a,b)=>(num(a.cama)??1e9)-(num(b.cama)??1e9)),para=$('para').value.trim();
+  if(!/^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(para)){cm('Escribe el correo de destino.');return}
+  const asunto=`Evoluciones KNT ${S.uni} ${S.tur} - Camas ${l.map(b=>b.cama||'sin número').join(', ')}`,cuerpo=l.map(plano).join('\n\n----------------------------------------\n\n');
+  await copiar(l);
+  const movil=/Android|iPhone|iPad/i.test(navigator.userAgent),base=`mailto:${para}?subject=${encodeURIComponent(asunto)}`;
+  location.href=movil?base+'&body='+encodeURIComponent(cuerpo.replace(/\n/g,'\r\n')):base;
+  cm(movil?'Revisa que el texto esté completo y envíalo desde tu correo. También quedó copiado.':'Pega el texto en el correo y envíalo.');
+};
+start();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
